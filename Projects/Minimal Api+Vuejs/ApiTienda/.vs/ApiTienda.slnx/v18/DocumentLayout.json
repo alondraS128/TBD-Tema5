@@ -1,0 +1,72 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\TBD\\Tema-5\\Projects\\Minimal Api\u002BVuejs\\ApiTienda\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{08CB8F60-A8D7-4E2A-E70E-28A5E1DE502C}|ApiTienda\\ApiTienda.csproj|d:\\tbd\\tema-5\\projects\\minimal api\u002Bvuejs\\apitienda\\apitienda\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{08CB8F60-A8D7-4E2A-E70E-28A5E1DE502C}|ApiTienda\\ApiTienda.csproj|solutionrelative:apitienda\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{08CB8F60-A8D7-4E2A-E70E-28A5E1DE502C}|ApiTienda\\ApiTienda.csproj|d:\\tbd\\tema-5\\projects\\minimal api\u002Bvuejs\\apitienda\\apitienda\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{08CB8F60-A8D7-4E2A-E70E-28A5E1DE502C}|ApiTienda\\ApiTienda.csproj|solutionrelative:apitienda\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{08CB8F60-A8D7-4E2A-E70E-28A5E1DE502C}|ApiTienda\\ApiTienda.csproj|d:\\tbd\\tema-5\\projects\\minimal api\u002Bvuejs\\apitienda\\apitienda\\models\\articulo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{08CB8F60-A8D7-4E2A-E70E-28A5E1DE502C}|ApiTienda\\ApiTienda.csproj|solutionrelative:apitienda\\models\\articulo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\TBD\\Tema-5\\Projects\\Minimal Api\u002BVuejs\\ApiTienda\\ApiTienda\\Program.cs",
+              "RelativeDocumentMoniker": "ApiTienda\\Program.cs",
+              "ToolTip": "D:\\TBD\\Tema-5\\Projects\\Minimal Api\u002BVuejs\\ApiTienda\\ApiTienda\\Program.cs",
+              "RelativeToolTip": "ApiTienda\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAArAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-14T05:06:50.342Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\TBD\\Tema-5\\Projects\\Minimal Api\u002BVuejs\\ApiTienda\\ApiTienda\\appsettings.json",
+              "RelativeDocumentMoniker": "ApiTienda\\appsettings.json",
+              "ToolTip": "D:\\TBD\\Tema-5\\Projects\\Minimal Api\u002BVuejs\\ApiTienda\\ApiTienda\\appsettings.json",
+              "RelativeToolTip": "ApiTienda\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-14T05:02:16.054Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Articulo.cs",
+              "DocumentMoniker": "D:\\TBD\\Tema-5\\Projects\\Minimal Api\u002BVuejs\\ApiTienda\\ApiTienda\\Models\\Articulo.cs",
+              "RelativeDocumentMoniker": "ApiTienda\\Models\\Articulo.cs",
+              "ToolTip": "D:\\TBD\\Tema-5\\Projects\\Minimal Api\u002BVuejs\\ApiTienda\\ApiTienda\\Models\\Articulo.cs",
+              "RelativeToolTip": "ApiTienda\\Models\\Articulo.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-14T04:58:50.135Z",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

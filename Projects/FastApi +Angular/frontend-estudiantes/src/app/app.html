@@ -1,0 +1,367 @@
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-logo"><i class="bi bi-mortarboard-fill"></i></div>
+      <div>
+        <h1>CampusHub</h1>
+        <p>Gestión académica</p>
+      </div>
+    </div>
+    <button class="icon-btn" (click)="oscuro.set(!oscuro())" aria-label="Cambiar tema">
+      <i class="bi" [class.bi-moon-stars-fill]="!oscuro()" [class.bi-sun-fill]="oscuro()"></i>
+    </button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="page-head">
+    <div>
+      <h2>Estudiantes</h2>
+      <p>Consulta, registra y administra la información del alumnado.</p>
+    </div>
+    <button class="btn btn-primary" (click)="abrirNuevo()">
+      <i class="bi bi-plus-lg"></i><span>Nuevo estudiante</span>
+    </button>
+  </section>
+
+  <!-- Indicadores -->
+  <section class="stats">
+    <article class="stat panel">
+      <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      <div><strong>{{ total() }}</strong><span>Estudiantes registrados</span></div>
+    </article>
+    <article class="stat panel">
+      <div class="stat-icon"><i class="bi bi-calendar3"></i></div>
+      <div><strong>{{ edadPromedio() }} años</strong><span>Edad promedio</span></div>
+    </article>
+    <article class="stat panel">
+      <div class="stat-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
+      <div><strong>{{ carreras().length }}</strong><span>Carreras</span></div>
+    </article>
+    <article class="stat panel">
+      <div class="stat-icon"><i class="bi bi-trophy-fill"></i></div>
+      <div><strong>{{ carreraTop() }}</strong><span>Mayor matrícula</span></div>
+    </article>
+  </section>
+
+  <section class="workspace">
+    <!-- Columna izquierda: gráficas -->
+    <aside class="side">
+      <article class="panel">
+        <div class="panel-head">
+          <h3>Estudiantes por carrera</h3>
+          <p>Distribución porcentual del total registrado</p>
+        </div>
+        <div class="donut">
+          <div class="donut-svg">
+            <svg viewBox="0 0 42 42" aria-hidden="true">
+              <circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--track)" stroke-width="5" />
+              @for (s of distCarreras(); track s.nombre) {
+                <circle
+                  cx="21"
+                  cy="21"
+                  r="15.9155"
+                  fill="none"
+                  stroke-width="5"
+                  [attr.stroke]="s.color"
+                  [attr.stroke-dasharray]="s.dash"
+                  [attr.stroke-dashoffset]="s.offset"
+                />
+              }
+            </svg>
+            <div class="donut-center">
+              <strong>{{ total() }}</strong>
+              <span>alumnos</span>
+            </div>
+          </div>
+          <ul class="legend">
+            @for (s of distCarreras(); track s.nombre) {
+              <li>
+                <span class="dot" [style.background]="s.color"></span>
+                <span class="lg-name">{{ s.nombre }}</span>
+                <span class="n">{{ s.n }} · {{ s.pct }}%</span>
+              </li>
+            } @empty {
+              <li class="muted">Aún no hay datos para mostrar</li>
+            }
+          </ul>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h3>Distribución por edad</h3>
+          <p>Cantidad de estudiantes por rango</p>
+        </div>
+        <div class="bars">
+          @for (b of distEdades(); track b.etq) {
+            <div class="bar-col">
+              <div class="bar-track">
+                <div class="bar-fill" [style.height.%]="b.alto" [style.background]="b.color">
+                  <span class="bar-n">{{ b.n }}</span>
+                </div>
+              </div>
+              <span class="bar-lbl">{{ b.etq }}</span>
+            </div>
+          }
+        </div>
+      </article>
+    </aside>
+
+    <!-- Columna derecha: listado -->
+    <section class="panel main-panel">
+      <div class="panel-head">
+        <h3>Listado de estudiantes</h3>
+        <p>{{ ordenados().length }} registro(s) encontrados</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <i class="bi bi-search"></i>
+          <input
+            type="search"
+            placeholder="Buscar por nombre, correo, carrera o teléfono"
+            (input)="buscar($any($event.target).value)"
+          />
+        </div>
+        <select class="select-auto" (change)="filtrarCarrera($any($event.target).value)" aria-label="Filtrar por carrera">
+          <option value="">Todas las carreras</option>
+          @for (c of carreras(); track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+        <div class="segment" role="group" aria-label="Tipo de vista">
+          <button [class.on]="vista() === 'tabla'" (click)="vista.set('tabla')" aria-label="Vista de tabla">
+            <i class="bi bi-list-ul"></i>
+          </button>
+          <button [class.on]="vista() === 'tarjetas'" (click)="vista.set('tarjetas')" aria-label="Vista de tarjetas">
+            <i class="bi bi-grid-3x3-gap"></i>
+          </button>
+        </div>
+      </div>
+
+      @if (errorApi()) {
+        <div class="state">
+          <i class="bi bi-wifi-off"></i>
+          <h3>No se pudo conectar con la API</h3>
+          <p>Verifica que FastAPI esté corriendo en <b>http://localhost:8000</b>.</p>
+          <button class="btn btn-primary" (click)="cargar()"><i class="bi bi-arrow-clockwise"></i> Reintentar</button>
+        </div>
+      } @else if (cargando()) {
+        <div class="skeleton-list">
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <div class="skeleton-row"></div>
+          }
+        </div>
+      } @else if (ordenados().length === 0) {
+        <div class="state">
+          <i class="bi bi-inbox"></i>
+          <h3>No hay estudiantes para mostrar</h3>
+          <p>Registra el primero o cambia los filtros de búsqueda.</p>
+          <button class="btn btn-primary" (click)="abrirNuevo()"><i class="bi bi-plus-lg"></i> Nuevo estudiante</button>
+        </div>
+      } @else {
+        @if (vista() === 'tabla') {
+          <div class="table-wrap">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th>
+                    <button class="th-btn" [class.activo]="orden().col === 'nombre'" (click)="ordenarPor('nombre')">
+                      Estudiante <i [class]="'bi ' + iconoOrden('nombre')"></i>
+                    </button>
+                  </th>
+                  <th>
+                    <button class="th-btn" [class.activo]="orden().col === 'correo'" (click)="ordenarPor('correo')">
+                      Contacto <i [class]="'bi ' + iconoOrden('correo')"></i>
+                    </button>
+                  </th>
+                  <th>
+                    <button class="th-btn" [class.activo]="orden().col === 'carrera'" (click)="ordenarPor('carrera')">
+                      Carrera <i [class]="'bi ' + iconoOrden('carrera')"></i>
+                    </button>
+                  </th>
+                  <th>
+                    <button class="th-btn" [class.activo]="orden().col === 'edad'" (click)="ordenarPor('edad')">
+                      Edad <i [class]="'bi ' + iconoOrden('edad')"></i>
+                    </button>
+                  </th>
+                  <th>Dirección</th>
+                  <th class="th-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (e of visibles(); track e.id) {
+                  <tr>
+                    <td>
+                      <div class="persona">
+                        <div class="avatar" [style.--c]="colorCarrera(e.carrera)">{{ iniciales(e.nombre) }}</div>
+                        <div>
+                          <strong>{{ e.nombre }}</strong>
+                          <small>ID {{ e.id }}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="contacto">
+                        <span>{{ e.correo }}</span>
+                        <small>{{ e.telefono }}</small>
+                      </div>
+                    </td>
+                    <td><span class="badge" [style.--c]="colorCarrera(e.carrera)">{{ e.carrera }}</span></td>
+                    <td><span class="badge" [style.--c]="colorEdad(e.edad)">{{ e.edad }}</span></td>
+                    <td class="dir" [attr.title]="e.direccion">{{ e.direccion }}</td>
+                    <td>
+                      <div class="row-actions">
+                        <button class="ic" (click)="abrirEditar(e)" aria-label="Editar" title="Editar">
+                          <i class="bi bi-pencil-square"></i>
+                        </button>
+                        <button class="ic del" (click)="pedirEliminar(e)" aria-label="Eliminar" title="Eliminar">
+                          <i class="bi bi-trash3"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="cards">
+            @for (e of visibles(); track e.id) {
+              <article class="tarjeta">
+                <div class="persona">
+                  <div class="avatar" [style.--c]="colorCarrera(e.carrera)">{{ iniciales(e.nombre) }}</div>
+                  <div>
+                    <strong>{{ e.nombre }}</strong>
+                    <small>{{ e.edad }} años · ID {{ e.id }}</small>
+                  </div>
+                </div>
+                <span class="badge" [style.--c]="colorCarrera(e.carrera)">{{ e.carrera }}</span>
+                <ul class="info">
+                  <li><i class="bi bi-envelope"></i><span>{{ e.correo }}</span></li>
+                  <li><i class="bi bi-telephone"></i><span>{{ e.telefono }}</span></li>
+                  <li><i class="bi bi-geo-alt"></i><span>{{ e.direccion }}</span></li>
+                </ul>
+                <div class="card-actions">
+                  <button class="btn btn-ghost" (click)="abrirEditar(e)"><i class="bi bi-pencil-square"></i> Editar</button>
+                  <button class="btn btn-danger-ghost" (click)="pedirEliminar(e)"><i class="bi bi-trash3"></i> Eliminar</button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+
+        <footer class="pager">
+          <span class="muted">Mostrando {{ desde() }}–{{ hasta() }} de {{ ordenados().length }}</span>
+          <div class="pager-ctrl">
+            <select class="select-auto select-sm" (change)="cambiarTamano($any($event.target).value)" aria-label="Filas por página">
+              <option value="5" [selected]="porPagina() === 5">5 por página</option>
+              <option value="8" [selected]="porPagina() === 8">8 por página</option>
+              <option value="10" [selected]="porPagina() === 10">10 por página</option>
+              <option value="20" [selected]="porPagina() === 20">20 por página</option>
+            </select>
+            <button class="pg" [disabled]="paginaActual() === 1" (click)="irA(paginaActual() - 1)" aria-label="Anterior">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            @for (n of numerosPagina(); track n) {
+              <button class="pg" [class.activo]="n === paginaActual()" (click)="irA(n)">{{ n }}</button>
+            }
+            <button class="pg" [disabled]="paginaActual() === totalPaginas()" (click)="irA(paginaActual() + 1)" aria-label="Siguiente">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </footer>
+      }
+    </section>
+  </section>
+</main>
+
+<!-- Modal crear / editar -->
+@if (modalAbierto()) {
+  <div class="overlay" (click)="cerrarModal()">
+    <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>{{ editandoId() === null ? 'Nuevo estudiante' : 'Editar estudiante' }}</h3>
+        <button class="icon-btn" (click)="cerrarModal()" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="guardar()" class="form">
+        <div class="field full">
+          <label for="nombre">Nombre completo</label>
+          <input id="nombre" formControlName="nombre" placeholder="Ej. María Fernanda López" />
+          @if (invalido('nombre')) { <small class="err">Escribe al menos 3 caracteres.</small> }
+        </div>
+
+        <div class="field">
+          <label for="correo">Correo electrónico</label>
+          <input id="correo" type="email" formControlName="correo" placeholder="ejemplo@correo.com" />
+          @if (invalido('correo')) { <small class="err">Ingresa un correo válido.</small> }
+        </div>
+
+        <div class="field">
+          <label for="telefono">Teléfono</label>
+          <input id="telefono" formControlName="telefono" placeholder="9611234567" />
+          @if (invalido('telefono')) { <small class="err">Entre 7 y 15 dígitos.</small> }
+        </div>
+
+        <div class="field full">
+          <label for="direccion">Dirección</label>
+          <input id="direccion" formControlName="direccion" placeholder="Calle, número y colonia" />
+          @if (invalido('direccion')) { <small class="err">Escribe una dirección válida.</small> }
+        </div>
+
+        <div class="field">
+          <label for="edad">Edad</label>
+          <input id="edad" type="number" formControlName="edad" />
+          @if (invalido('edad')) { <small class="err">Edad entre 15 y 99.</small> }
+        </div>
+
+        <div class="field">
+          <label for="carrera">Carrera</label>
+          <input id="carrera" formControlName="carrera" list="lista-carreras" placeholder="Ej. Ing. en Sistemas" />
+          <datalist id="lista-carreras">
+            @for (c of carreras(); track c) {
+              <option [value]="c"></option>
+            }
+          </datalist>
+          @if (invalido('carrera')) { <small class="err">La carrera es obligatoria.</small> }
+        </div>
+
+        <div class="form-actions full">
+          <button type="button" class="btn btn-ghost" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            @if (guardando()) { Guardando... } @else { <i class="bi bi-check2-circle"></i> Guardar }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Modal confirmar eliminación -->
+@if (eliminando(); as est) {
+  <div class="overlay" (click)="cancelarEliminar()">
+    <div class="modal modal-sm" (click)="$event.stopPropagation()" role="alertdialog" aria-modal="true">
+      <div class="confirm-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <h3>¿Eliminar estudiante?</h3>
+      <p>Se eliminará a <b>{{ est.nombre }}</b>. Esta acción no se puede deshacer.</p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" (click)="cancelarEliminar()">Cancelar</button>
+        <button class="btn btn-danger" (click)="confirmarEliminar()" [disabled]="guardando()">
+          <i class="bi bi-trash3"></i> Sí, eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Notificaciones -->
+<div class="toasts" aria-live="polite">
+  @for (t of toasts(); track t.id) {
+    <div class="toast" [class.toast-error]="t.tipo === 'error'">
+      <i class="bi" [class.bi-check-circle-fill]="t.tipo === 'ok'" [class.bi-x-circle-fill]="t.tipo === 'error'"></i>
+      {{ t.texto }}
+    </div>
+  }
+</div>
